@@ -1,5 +1,7 @@
+"""Lectura y validación del fichero de configuración del laberinto."""
+
 from dataclasses import dataclass
-from typing import Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 MANDATORY_KEYS = (
     "WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT",
@@ -12,6 +14,18 @@ class ConfigError(Exception):
 
 @dataclass
 class MazeConfig:
+    """Parámetros validados para generar un laberinto.
+
+    Attributes:
+        width: Anchura del laberinto en celdas.
+        height: Altura del laberinto en celdas.
+        entry: Coordenadas (x, y) de la entrada.
+        exit: Coordenadas (x, y) de la salida.
+        output_file: Nombre del fichero de salida.
+        perfect: True si el laberinto debe ser perfecto.
+        seed: Semilla opcional para reproducir el laberinto.
+    """
+
     width: int
     height: int
     entry: Tuple[int, int]
@@ -22,6 +36,18 @@ class MazeConfig:
 
 
 def parse_int(key: str, raw: str) -> int:
+    """Convierte un valor de texto en entero.
+
+    Args:
+        key: Nombre de la clave (para el mensaje de error).
+        raw: Valor en texto.
+
+    Returns:
+        El valor como entero.
+
+    Raises:
+        ConfigError: Si el valor no es un entero válido.
+    """
     try:
         return int(raw)
     except ValueError:
@@ -29,6 +55,18 @@ def parse_int(key: str, raw: str) -> int:
 
 
 def parse_coords(key: str, raw: str) -> Tuple[int, int]:
+    """Convierte un valor con formato 'x,y' en una tupla de enteros.
+
+    Args:
+        key: Nombre de la clave (para el mensaje de error).
+        raw: Valor en texto, por ejemplo '0,0'.
+
+    Returns:
+        Tupla (x, y).
+
+    Raises:
+        ConfigError: Si el formato no es 'x,y' o no son enteros.
+    """
     parts = raw.split(",")
     if len(parts) != 2:
         raise ConfigError(
@@ -40,6 +78,18 @@ def parse_coords(key: str, raw: str) -> Tuple[int, int]:
 
 
 def parse_bool(key: str, raw: str) -> bool:
+    """Convierte 'True' o 'False' (sin distinguir mayúsculas) en bool.
+
+    Args:
+        key: Nombre de la clave (para el mensaje de error).
+        raw: Valor en texto.
+
+    Returns:
+        El valor booleano.
+
+    Raises:
+        ConfigError: Si el valor no es True ni False.
+    """
     value = raw.lower()
     if value == "true":
         return True
@@ -48,7 +98,23 @@ def parse_bool(key: str, raw: str) -> bool:
     raise ConfigError(f"{key}: '{raw}' debe ser True o False")
 
 
-def read_pairs(path: str) -> Dict[str, str]:
+def _read_pairs(path: str) -> Dict[str, str]:
+    """Lee el fichero y devuelve los pares CLAVE=VALOR.
+
+    Ignora líneas vacías y comentarios (las que empiezan por '#').
+    Las claves se normalizan a mayúsculas.
+
+    Args:
+        path: Ruta del fichero de configuración.
+
+    Returns:
+        Diccionario con las claves y sus valores en texto.
+
+    Raises:
+        ConfigError: Si el fichero no se puede leer o tiene errores
+            de sintaxis (falta '=', clave vacía, valor vacío, clave
+            repetida).
+    """
     pairs: Dict[str, str] = {}
 
     try:
@@ -90,7 +156,23 @@ def read_pairs(path: str) -> Dict[str, str]:
     return pairs
 
 
-def check_point(key: str, point: Tuple[int, int], width: int, height: int) -> None:
+def check_point(
+    key: str,
+    point: Tuple[int, int],
+    width: int,
+    height: int,
+) -> None:
+    """Comprueba que un punto está dentro de los límites del laberinto.
+
+    Args:
+        key: Nombre de la clave (para el mensaje de error).
+        point: Coordenadas (x, y) a comprobar.
+        width: Anchura del laberinto.
+        height: Altura del laberinto.
+
+    Raises:
+        ConfigError: Si el punto queda fuera de los límites.
+    """
     x = point[0]
     y = point[1]
 
@@ -102,9 +184,20 @@ def check_point(key: str, point: Tuple[int, int], width: int, height: int) -> No
 
 
 def load_config(path: str) -> MazeConfig:
+    """Carga y valida el fichero de configuración.
+
+    Args:
+        path: Ruta del fichero de configuración.
+
+    Returns:
+        Un MazeConfig con todos los valores validados.
+
+    Raises:
+        ConfigError: Si el fichero o alguno de sus valores es inválido.
+    """
     pairs = _read_pairs(path)
 
-    missing = []
+    missing: List[str] = []
     for key in MANDATORY_KEYS:
         if key not in pairs:
             missing.append(key)
@@ -130,7 +223,7 @@ def load_config(path: str) -> MazeConfig:
     output_file = pairs["OUTPUT_FILE"]
     perfect = parse_bool("PERFECT", pairs["PERFECT"])
 
-    seed = None
+    seed: Optional[int] = None
     if "SEED" in pairs:
         seed = parse_int("SEED", pairs["SEED"])
 
