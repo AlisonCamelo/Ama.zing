@@ -1,7 +1,7 @@
-"""Lectura y validación del fichero de configuración del laberinto."""
-
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
+
+"""Lectura y validación del fichero de configuración del laberinto."""
 
 MANDATORY_KEYS = (
     "WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT",
