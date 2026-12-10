@@ -1,7 +1,7 @@
+"""Representación del laberinto en la terminal."""
+
 from dataclasses import dataclass
 from typing import Dict, List, Set, Tuple
-
-"""Representación del laberinto en la terminal."""
 
 NORTH = 1
 EAST = 2
