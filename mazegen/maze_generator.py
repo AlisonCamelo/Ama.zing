@@ -1,7 +1,7 @@
 """ Generador de laberintos reutilizable (Paquete mazegen) """
 
 import random
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optio    nal, Tuple
 
 N, E, S, W = 1, 2, 4, 8
 
@@ -46,7 +46,7 @@ class MazeGenerator:
         """Genera un laberinto perfecto con DFS (recursive backtracker)."""
         visited = [[False] * self.width for _ in range(self.height)]
         visited[start_y][start_x] = True
-        stack: List[Tuple[int, int]] = [(start_x), start_y]
+        stack: List[Tuple[int, int]] = [(start_x, start_y)]
         while stack:
             x, y = stack[-1]
             options = self._unvisited_neighbors(x, y, visited)
@@ -54,7 +54,7 @@ class MazeGenerator:
                 stack.pop()
                 continue
             direction = self.rng.choice(options)
-            dx, dy _ = MOVES[direction]
+            dx, dy, _ = MOVES[direction]
             self.open_wall(x, y, direction)
             visited[y + dy][x + dx] = True
             stack.append(x + dx, y + dy)
@@ -71,14 +71,7 @@ class MazeGenerator:
 
 
 if __name__ == "__main__":
-    maze = MazeGenerator(3, 3)
-    maze.open_wall(0, 0, E)   # A-B
-    maze.open_wall(1, 0, E)   # B-C
-    maze.open_wall(2, 0, S)   # C-F
-    maze.open_wall(2, 1, W)   # F-E
-    maze.open_wall(1, 1, W)   # E-D
-    maze.open_wall(0, 1, S)   # D-G
-    maze.open_wall(0, 2, E)   # G-H
-    maze.open_wall(1, 2, E)   # H-I
+    maze = MazeGenerator(5, 4, seed=42)
+    maze.generate_perfect()
     for linea in maze.to_hex_lines():
         print(linea)
