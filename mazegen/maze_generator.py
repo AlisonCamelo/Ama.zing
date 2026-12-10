@@ -42,7 +42,22 @@ class MazeGenerator:
                 result.append(direction)
         return result
 
-    
+    def generate_perfect(self, start_x: int = 0, start_y: int = 0) -> None:
+        """Genera un laberinto perfecto con DFS (recursive backtracker)."""
+        visited = [[False] * self.width for _ in range(self.height)]
+        visited[start_y][start_x] = True
+        stack: List[Tuple[int, int]] = [(start_x), start_y]
+        while stack:
+            x, y = stack[-1]
+            options = self._unvisited_neighbors(x, y, visited)
+            if not options:
+                stack.pop()
+                continue
+            direction = self.rng.choice(options)
+            dx, dy _ = MOVES[direction]
+            self.open_wall(x, y, direction)
+            visited[y + dy][x + dx] = True
+            stack.append(x + dx, y + dy)
 
     def to_hex_lines(self) -> List[str]:
         """Devuelve cada fila del laberinto en hexadecimal"""
