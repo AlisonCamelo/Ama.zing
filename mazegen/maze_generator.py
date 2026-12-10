@@ -1,6 +1,7 @@
 """ Generador de laberintos reutilizable (Paquete mazegen) """
 
-from typing import Dict, List, Tuple
+import random
+from typing import Dict, List, Optional, Tuple
 
 N, E, S, W = 1, 2, 4, 8
 
@@ -14,19 +15,34 @@ MOVES : Dict[int, Tuple[int, int, int]] = {
 class MazeGenerator:
     """Genera laberintos sobre una cuadricula de celdas."""
 
-    def __init__(self, width: int, height: int) -> None:
+    def __init__(self, width: int, height: int,
+                 seed: Optional[int] = None) -> None:
         """Crea un laberinto con todas las paredes cerradas."""
         self.width = width
         self.height = height
         self.grid: List[List[int]] = [
             [15] * width for _ in range(height)
         ]
+        self.rng = random.Random(seed)
 
     def open_wall(self, x: int, y: int, direction: int) -> None:
         """Abre la pared en 'direction' y la de la vecina (coherencia)."""
         dx, dy, opposite = MOVES[direction]
         self.grid[y][x] &= ~direction
         self.grid[y + dy][x + dx] &= ~opposite
+
+    def _unvisited_neighbors(self, x: int, y: int,
+                             visited: List[List[bool]]) -> List[int]:
+        """Direcciones hacia vecinas dentro del laberinto y no visitadas."""
+        result: List[int] = []
+        for direction, (dx, dy, _) in MOVES.items():
+            nx, ny = x + dx, y + dy
+            inside = 0 <= nx < self.width and 0 <= ny < self.height
+            if inside and not visited[ny][nx]:
+                result.append(direction)
+        return result
+
+    
 
     def to_hex_lines(self) -> List[str]:
         """Devuelve cada fila del laberinto en hexadecimal"""
