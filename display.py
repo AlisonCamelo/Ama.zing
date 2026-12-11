@@ -15,11 +15,6 @@ MOVES: Dict[str, Tuple[int, int]] = {
     "W": (-1, 0),
 }
 
-height = len(view.grid)
-width = len(view.grid[0])
-
-canvas = [["#"] * (2 * width + 1) for _ in range(2 * height + 1)]
-
 
 @dataclass
 class MazeView:
@@ -83,6 +78,84 @@ def check_walls(grid: List[List[int]]) -> bool:
     return True
 
 
+# (nombre, codigo de color ANSI de 256 colores) para los muros
+WALL_COLORS: List[Tuple[str, int]] = [
+    ("gris", 250),
+    ("verde", 34),
+    ("naranja", 208),
+    ("azul", 33),
+    ("rosa", 205),
+]
+PATH_COLOR = 51
+ENTRY_COLOR = 201
+EXIT_COLOR = 196
+PATTERN_COLOR = 244
+RESET = "\033[0m"
+
+# marcas internas del lienzo
+WALL, OPEN, ROUTE, START, GOAL, PATTERN = "#", " ", ".", "E", "X", "4"
+
+
+def color_name(color_index: int) -> str:
+    """Nombre del color de muros que corresponde a un indice."""
+    return WALL_COLORS[color_index % len(WALL_COLORS)][0]
+
+
+def paint(color: int) -> str:
+    """Devuelve dos espacios con fondo de color (una 'celda' visual)."""
+    return f"\033[48;5;{color}m  {RESET}"
+
+
+def build_canvas(view: MazeView, show_path: bool) -> List[List[str]]:
+    """Convierte la cuadricula en un lienzo de (2h+1) x (2w+1) marcas.
+
+    La celda (x, y) ocupa la posicion (2y+1, 2x+1) del lienzo; las
+    posiciones pares son muros o pasillos entre celdas.
+
+    Args:
+        view: Datos del laberinto a dibujar.
+        show_path: True para marcar el camino mas corto.
+
+    Returns:
+        Lienzo indexado como canvas[fila][columna].
+
+    Raises:
+        ValueError: Si el camino contiene una letra invalida.
+    """
+    height = len(view.grid)
+    width = len(view.grid[0])
+    canvas = [[WALL] * (2 * width + 1) for _ in range(2 * height + 1)]
+    for y in range(height):
+        for x in range(width):
+            cx, cy = 2 * x + 1, 2 * y + 1
+            cell = view.grid[y][x]
+            canvas[cy][cx] = OPEN
+            if not cell & NORTH:
+                canvas[cy - 1][cx] = OPEN
+            if not cell & EAST:
+                canvas[cy][cx + 1] = OPEN
+            if not cell & SOUTH:
+                canvas[cy + 1][cx] = OPEN
+            if not cell & WEST:
+                canvas[cy][cx - 1] = OPEN
+    for x, y in view.pattern_42:
+        canvas[2 * y + 1][2 * x + 1] = PATTERN
+    if show_path:
+        x, y = view.entry
+        canvas[2 * y + 1][2 * x + 1] = ROUTE
+        for letter in view.path:
+            if letter not in MOVES:
+                raise ValueError(f"letra inválida en el camino: '{letter}'")
+            dx, dy = MOVES[letter]
+            canvas[2 * y + 1 + dy][2 * x + 1 + dx] = ROUTE
+            x += dx
+            y += dy
+            canvas[2 * y + 1][2 * x + 1] = ROUTE
+    canvas[2 * view.entry[1] + 1][2 * view.entry[0] + 1] = START
+    canvas[2 * view.exit[1] + 1][2 * view.exit[0] + 1] = GOAL
+    return canvas
+
+
 def render(view: MazeView, show_path: bool, color_index: int) -> str:
     """Dibuja el laberinto como texto para mostrarlo en la terminal.
 
@@ -95,9 +168,26 @@ def render(view: MazeView, show_path: bool, color_index: int) -> str:
         El laberinto dibujado, listo para imprimir.
 
     Raises:
-        NotImplementedError: Pendiente de implementar.
+        ValueError: Si el camino contiene una letra inválida.
     """
-    raise NotImplementedError("render aún no está implementado")
+    wall_color = WALL_COLORS[color_index % len(WALL_COLORS)][1]
+    colors = {
+        WALL: wall_color,
+        ROUTE: PATH_COLOR,
+        START: ENTRY_COLOR,
+        GOAL: EXIT_COLOR,
+        PATTERN: PATTERN_COLOR,
+    }
+    lines: List[str] = []
+    for row in build_canvas(view, show_path):
+        parts: List[str] = []
+        for mark in row:
+            if mark == OPEN:
+                parts.append("  ")
+            else:
+                parts.append(paint(colors[mark]))
+        lines.append("".join(parts))
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":
@@ -110,3 +200,4 @@ if __name__ == "__main__":
     )
     print(check_walls(example.grid))
     print(sorted(path_cells(example.entry, example.path)))
+    print(render(example, True, 0))
