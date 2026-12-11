@@ -1,16 +1,17 @@
 """ Generador de laberintos reutilizable (Paquete mazegen) """
 
 import random
-from typing import Dict, List, Optio    nal, Tuple
+from typing import Dict, List, Optional, Tuple
 
 N, E, S, W = 1, 2, 4, 8
 
-MOVES : Dict[int, Tuple[int, int, int]] = {
+MOVES: Dict[int, Tuple[int, int, int]] = {
     N: (0, -1, S),
     E: (1, 0, W),
     S: (0, 1, N),
     W: (-1, 0, E),
 }
+
 
 class MazeGenerator:
     """Genera laberintos sobre una cuadricula de celdas."""
@@ -57,7 +58,7 @@ class MazeGenerator:
             dx, dy, _ = MOVES[direction]
             self.open_wall(x, y, direction)
             visited[y + dy][x + dx] = True
-            stack.append(x + dx, y + dy)
+            stack.append((x + dx, y + dy))
 
     def to_hex_lines(self) -> List[str]:
         """Devuelve cada fila del laberinto en hexadecimal"""
