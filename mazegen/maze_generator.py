@@ -62,6 +62,8 @@ class MazeGenerator:
     def generate_perfect(self, start_x: int = 0, start_y: int = 0) -> None:
         """Genera un laberinto perfecto con DFS (recursive backtracker)."""
         visited = [[False] * self.width for _ in range(self.height)]
+        for px, py in self.pattern_42:
+            visited[py][px] = True
         visited[start_y][start_x] = True
         stack: List[Tuple[int, int]] = [(start_x, start_y)]
         while stack:
