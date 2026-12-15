@@ -86,7 +86,7 @@ WALL_COLORS: List[Tuple[str, int]] = [
 PATH_COLOR = 255
 ENTRY_COLOR = 39
 EXIT_COLOR = 226
-PATTERN_COLOR = 250
+PATTERN_COLOR = 25
 RESET = "\033[0m"
 
 # marcas internas del lienzo

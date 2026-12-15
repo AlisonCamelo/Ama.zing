@@ -37,7 +37,7 @@ def build_view(
         entry=entry,
         exit=exit_point,
         path=route,
-        pattern_42=set(),
+        pattern_42=maze.pattern_42,
     )
 
 
