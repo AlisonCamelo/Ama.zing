@@ -35,7 +35,10 @@ def main() -> int:
         print(f"Error de configuración: {error}", file=sys.stderr)
         return 1
 
-    maze = MazeGenerator(cfg.width, cfg.height, cfg.seed)                          # HUECO 2
+    maze = MazeGenerator(cfg.width, cfg.height, cfg.seed)
+    if not maze.pattern_42:
+        print("Aviso: el laberinto es demasiado pequeño para el '42'",
+              file=sys.stderr)
     maze.generate_perfect()
     route = maze.solve(cfg.entry, cfg.exit)
 
