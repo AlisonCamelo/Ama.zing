@@ -2,6 +2,7 @@
 
 import random
 from typing import Dict, List, Optional, Tuple
+from collections import deque
 
 N, E, S, W = 1, 2, 4, 8
 
@@ -60,6 +61,35 @@ class MazeGenerator:
             visited[y + dy][x + dx] = True
             stack.append((x + dx, y + dy))
 
+    def solve(self, start: Tuple[int, int], goal: Tuple[int, int]) -> str:
+        """Camino más corto de start a goal (BFS), en letras N, E, S, W."""
+        letters = {N: "N", E: "E", S: "S", W: "W"}
+        came_from: Dict[Tuple[int, int], Tuple[Tuple[int, int], int]] = {}
+        queue = deque([start])
+        visited = {start}
+        while queue:
+            x, y = queue.popleft()            # el primero de la cola
+            if (x, y) == goal:
+                break                         # el agua llegó a la salida
+            for direction, (dx, dy, _) in MOVES.items():
+                if self.grid[y][x] & direction:
+                    continue
+                nxt = (x + dx, y + dy)
+                if nxt in visited:                       # DECISIÓN 2
+                    continue
+                visited.add(nxt)
+                came_from[nxt] = ((x, y), direction)
+                queue.append(nxt)
+        # reconstruir: de la salida hacia atrás siguiendo las flechas
+        path: List[str] = []
+        cell = goal
+        while cell != start:
+            prev, direction = came_from[cell]
+            path.append(letters[direction])
+            cell = prev
+        path.reverse()
+        return "".join(path)
+
     def to_hex_lines(self) -> List[str]:
         """Devuelve cada fila del laberinto en hexadecimal"""
         lineas: List[str] = []
@@ -76,3 +106,4 @@ if __name__ == "__main__":
     maze.generate_perfect()
     for linea in maze.to_hex_lines():
         print(linea)
+    print(maze.solve((0,0), (4, 3)))
