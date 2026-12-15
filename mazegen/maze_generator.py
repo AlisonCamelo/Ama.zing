@@ -48,6 +48,12 @@ class MazeGenerator:
         self.grid[y][x] &= ~direction
         self.grid[y + dy][x + dx] &= ~opposite
 
+    def close_wall(self, x: int, y: int, direction: int) -> None:
+        """Cierra la pared en 'direction' y la de la vecina (coherencia)."""
+        dx, dy, opposite = MOVES[direction]
+        self.grid[y][x] |= direction
+        self.grid[y + dy][x + dx] |= opposite
+
     def _unvisited_neighbors(self, x: int, y: int,
                              visited: List[List[bool]]) -> List[int]:
         """Direcciones hacia vecinas dentro del laberinto y no visitadas."""
@@ -134,3 +140,9 @@ if __name__ == "__main__":
     for linea in maze.to_hex_lines():
         print(linea)
     print(maze.solve((0,0), (4, 3)))
+    print(maze._dead_ends())
+    test = MazeGenerator(2, 1)
+    test.open_wall(0, 0, E)
+    print(test.to_hex_lines())     # ['D7']
+    test.close_wall(0, 0, E)
+    print(test.to_hex_lines())     # ['FF']
