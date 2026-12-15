@@ -5,4 +5,4 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
-*.egg-info/
+*.egg-info/maze.txt

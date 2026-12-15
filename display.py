@@ -80,16 +80,13 @@ def check_walls(grid: List[List[int]]) -> bool:
 
 # (nombre, codigo de color ANSI de 256 colores) para los muros
 WALL_COLORS: List[Tuple[str, int]] = [
-    ("gris", 250),
-    ("verde", 34),
-    ("naranja", 208),
-    ("azul", 33),
-    ("rosa", 205),
+    ("rojo", 160),
+    ("azul marino", 19),
 ]
-PATH_COLOR = 51
-ENTRY_COLOR = 201
-EXIT_COLOR = 196
-PATTERN_COLOR = 244
+PATH_COLOR = 255
+ENTRY_COLOR = 39
+EXIT_COLOR = 226
+PATTERN_COLOR = 250
 RESET = "\033[0m"
 
 # marcas internas del lienzo
