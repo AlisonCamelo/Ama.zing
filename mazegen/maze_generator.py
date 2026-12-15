@@ -107,6 +107,16 @@ class MazeGenerator:
         path.reverse()
         return "".join(path)
 
+    def _dead_ends(self) -> List[Tuple[int, int]]:
+    """Celdas con 3 paredes cerradas (callejones), sin contar el 42."""
+        result: List[Tuple[int, int]] = []
+        for y in range(self.height):
+            for x in range(self.width):
+                cell = self.grid[y][x]
+                if cell in (7, 11, 13, 14) and (x, y) not in self.pattern_42:
+                    result.append((x, y))
+        return result
+
     def to_hex_lines(self) -> List[str]:
         """Devuelve cada fila del laberinto en hexadecimal"""
         lineas: List[str] = []

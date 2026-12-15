@@ -9,6 +9,7 @@ MANDATORY_KEYS = (
 
 MAX_SIZE = 200
 
+
 class ConfigError(Exception):
     """Error de configuración (sintaxis, valores o fichero inválidos)."""
 
