@@ -1,7 +1,7 @@
 """ Generador de laberintos reutilizable (Paquete mazegen) """
 
 import random
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 from collections import deque
 
 N, E, S, W = 1, 2, 4, 8
@@ -13,6 +13,12 @@ MOVES: Dict[int, Tuple[int, int, int]] = {
     W: (-1, 0, E),
 }
 
+PATTERN_42: List[Tuple[int, int]] = [
+    (0, 0), (2, 0), (0, 1), (2, 1), (0, 2), (1, 2), (2, 2), (2, 3), (2, 4),
+    (4, 0), (5, 0), (6, 0), (6, 1), (4, 2), (5, 2), (6, 2), (4, 3),
+    (4, 4), (5, 4), (6, 4),
+]
+PATTERN_W, PATTERN_H = 7, 5
 
 class MazeGenerator:
     """Genera laberintos sobre una cuadricula de celdas."""
@@ -26,6 +32,15 @@ class MazeGenerator:
             [15] * width for _ in range(height)
         ]
         self.rng = random.Random(seed)
+        self.pattern_42: Set[Tuple[int, int]] = self._place_pattern()
+
+    def _place_pattern(self) -> Set[Tuple[int, int]]:
+        """Coloca el '42' en el centro. Devuelve vacío si no cabe."""
+        if self.width < PATTERN_W + 2 or self.height < PATTERN_H + 2:
+            return set()
+        ox = (self.width - PATTERN_W) // 2
+        oy = (self.height - PATTERN_H) // 2
+        return {(ox + x, oy + y) for x, y in PATTERN_42}
 
     def open_wall(self, x: int, y: int, direction: int) -> None:
         """Abre la pared en 'direction' y la de la vecina (coherencia)."""
