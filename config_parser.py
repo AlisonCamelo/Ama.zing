@@ -7,6 +7,7 @@ MANDATORY_KEYS = (
     "WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT",
 )
 
+MAX_SIZE = 200
 
 class ConfigError(Exception):
     """Error de configuración (sintaxis, valores o fichero inválidos)."""
@@ -211,6 +212,11 @@ def load_config(path: str) -> MazeConfig:
     if width < 2 or height < 2:
         raise ConfigError(
             f"WIDTH y HEIGHT deben ser >= 2 (recibido {width}x{height})"
+        )
+    if width > MAX_SIZE or height > MAX_SIZE:
+        raise ConfigError(
+            f"WIDTH y HEIGHT deben ser <= {MAX_SIZE} "
+            f"(recibido {width}x{height})"
         )
 
     entry = parse_coords("ENTRY", pairs["ENTRY"])

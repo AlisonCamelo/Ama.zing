@@ -39,6 +39,10 @@ def main() -> int:
     if not maze.pattern_42:
         print("Aviso: el laberinto es demasiado pequeño para el '42'",
               file=sys.stderr)
+    if cfg.entry in maze.pattern_42 or cfg.exit in maze.pattern_42:
+        print("Error: ENTRY o EXIT caen dentro del patrón '42'",
+               file=sys.stderr)
+        return 1
     maze.generate_perfect()
     route = maze.solve(cfg.entry, cfg.exit)
 
@@ -52,4 +56,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        print("\nInterrumpido por el usuario.", file=sys.stderr)
+        sys.exit(130)
