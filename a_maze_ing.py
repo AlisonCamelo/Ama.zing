@@ -5,6 +5,7 @@ from typing import Tuple
 
 from config_parser import ConfigError, load_config
 from mazegen.maze_generator import MazeGenerator
+from display import MazeView, render
 
 
 def write_output(
@@ -24,8 +25,24 @@ def write_output(
         file.write("\n".join(lines) + "\n")
 
 
+def build_view(
+    maze: MazeGenerator,
+    entry: Tuple[int, int],
+    exit_point: Tuple[int, int],
+    route: str,
+) -> MazeView:
+    """Empaqueta el laberinto en un MazeView para dibujarlo."""
+    return MazeView(
+        grid=maze.grid,
+        entry=entry,
+        exit=exit_point,
+        path=route,
+        pattern_42=maze.pattern_42,
+    )
+
+
 def main() -> int:
-    """Lee el config, genera el laberinto y escribe el fichero."""
+    """Lee el config, genera el laberinto y escribe el fichero, y dibuja el laberinto."""
     if len(sys.argv) != 2:
         print("Uso: python3 a_maze_ing.py config.txt", file=sys.stderr)
         return 1
@@ -52,6 +69,8 @@ def main() -> int:
         print(f"No se pudo escribir el fichero: {error}", file=sys.stderr)
         return 1
     print(f"Laberinto guardado en {cfg.output_file}")
+    view = build_view(maze, cfg.entry, cfg.exit, route)
+    print(render(view, show_path=True, color_index=0))
     return 0
 
 
