@@ -18,7 +18,7 @@ def write_output(
     lines = maze.to_hex_lines()
     lines.append("")
     lines.append(f"{entry[0]},{entry[1]}")
-    lines.append(???)                                  # HUECO 1
+    lines.append(f"{exit_point[0]},{exit_point[1]}")                                  # HUECO 1
     lines.append(route)
     with open(filename, "w", encoding="utf-8") as file:
         file.write("\n".join(lines) + "\n")
@@ -35,7 +35,7 @@ def main() -> int:
         print(f"Error de configuración: {error}", file=sys.stderr)
         return 1
 
-    maze = MazeGenerator(???)                          # HUECO 2
+    maze = MazeGenerator(cfg.width, cfg.height, cfg.seed)                          # HUECO 2
     maze.generate_perfect()
     route = maze.solve(cfg.entry, cfg.exit)
 
