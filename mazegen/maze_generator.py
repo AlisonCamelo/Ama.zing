@@ -20,6 +20,7 @@ PATTERN_42: List[Tuple[int, int]] = [
 ]
 PATTERN_W, PATTERN_H = 7, 5
 
+
 class MazeGenerator:
     """Genera laberintos sobre una cuadricula de celdas."""
 
@@ -148,7 +149,7 @@ class MazeGenerator:
         """Quita callejones abriendo una pared más (modo Pac-Man)."""
         for x, y in self._dead_ends():
             if self.grid[y][x] not in (7, 11, 13, 14):
-                continue                              # ya no es callejón
+                continue
             options: List[int] = []
             for direction, (dx, dy, _) in MOVES.items():
                 nx, ny = x + dx, y + dy
@@ -156,11 +157,11 @@ class MazeGenerator:
                 closed = self.grid[y][x] & direction
                 if inside and closed and (nx, ny) not in self.pattern_42:
                     options.append(direction)
-            self.rng.shuffle(options)                 # al azar, con semilla
+            self.rng.shuffle(options)
             for direction in options:
-                self.open_wall(x, y, direction)       # pruebo
-                if self._would_make_plaza(x, y):                  # HUECO 1
-                    self.close_wall(x, y, direction)                          # HUECO 2
+                self.open_wall(x, y, direction)
+                if self._would_make_plaza(x, y):
+                    self.close_wall(x, y, direction)
                 else:
                     break
 
@@ -180,7 +181,7 @@ if __name__ == "__main__":
     maze.generate_perfect()
     for linea in maze.to_hex_lines():
         print(linea)
-    print(maze.solve((0,0), (4, 3)))
+    print(maze.solve((0, 0), (4, 3)))
     print(maze._dead_ends())
     test = MazeGenerator(2, 1)
     test.open_wall(0, 0, E)
@@ -190,7 +191,8 @@ if __name__ == "__main__":
     plaza = MazeGenerator(3, 3)
     for y in range(3):
         for x in range(3):
-            if x < 2:                plaza.open_wall(x, y, E)
+            if x < 2:                
+                plaza.open_wall(x, y, E)
             if y < 2:
                 plaza.open_wall(x, y, S)
     print(plaza.to_hex_lines(), plaza._is_open_block(0, 0))
