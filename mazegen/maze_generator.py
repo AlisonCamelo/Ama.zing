@@ -123,6 +123,17 @@ class MazeGenerator:
                     result.append((x, y))
         return result
 
+    def _is_open_block(self, bx: int, by: int) -> bool:
+        """True si el bloque 3x3 con esquina (bx, by) no tiene paredes dentro."""
+        for y in range(by, by + 3):
+            for x in range(bx, bx + 3):
+                cell = self.grid[y][x]
+                if x < bx + 2 and cell & E:
+                    return False
+                if y < by + 2 and cell & S:
+                    return False
+        return True
+
     def to_hex_lines(self) -> List[str]:
         """Devuelve cada fila del laberinto en hexadecimal"""
         lineas: List[str] = []
@@ -143,6 +154,6 @@ if __name__ == "__main__":
     print(maze._dead_ends())
     test = MazeGenerator(2, 1)
     test.open_wall(0, 0, E)
-    print(test.to_hex_lines())     # ['D7']
+    print(test.to_hex_lines())
     test.close_wall(0, 0, E)
-    print(test.to_hex_lines())     # ['FF']
+    print(test.to_hex_lines())
