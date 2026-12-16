@@ -177,3 +177,7 @@ if __name__ == "__main__":
     print(plaza.to_hex_lines(), plaza._is_open_block(0, 0))
     plaza.close_wall(1, 1, E)
     print(plaza.to_hex_lines(), plaza._is_open_block(0, 0))
+    plaza.open_wall(1, 1, E)
+    print(plaza._would_make_plaza(1, 1))   # True: vuelve a ser plaza
+    plaza.close_wall(1, 1, E)
+    print(plaza._would_make_plaza(1, 1))   # False
