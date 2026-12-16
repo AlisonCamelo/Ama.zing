@@ -134,6 +134,16 @@ class MazeGenerator:
                     return False
         return True
 
+    def _would_make_plaza(self, x: int, y: int) -> bool:
+        """True si algún bloque 3x3 que contiene (x, y) está abierto."""
+        for by in range(y - 2, y + 1):
+            for bx in range(x - 2, x + 1):
+                inside = (0 <= bx <= self.width - 3
+                          and 0 <= by <= self.height - 3)
+                if inside and self._is_open_block(bx, by):
+                    return True
+        return False
+
     def to_hex_lines(self) -> List[str]:
         """Devuelve cada fila del laberinto en hexadecimal"""
         lineas: List[str] = []
@@ -157,3 +167,13 @@ if __name__ == "__main__":
     print(test.to_hex_lines())
     test.close_wall(0, 0, E)
     print(test.to_hex_lines())
+    plaza = MazeGenerator(3, 3)
+    for y in range(3):
+        for x in range(3):
+            if x < 2:
+                plaza.open_wall(x, y, E)
+            if y < 2:
+                plaza.open_wall(x, y, S)
+    print(plaza.to_hex_lines(), plaza._is_open_block(0, 0))
+    plaza.close_wall(1, 1, E)
+    print(plaza.to_hex_lines(), plaza._is_open_block(0, 0))
