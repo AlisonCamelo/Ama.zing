@@ -1,9 +1,9 @@
 """Programa principal de A-Maze-ing."""
 
 import sys
-from typing import Tuple
+from typing import Optional, Tuple
 
-from config_parser import ConfigError, load_config
+from config_parser import ConfigError, MazeConfig, load_config
 from mazegen.maze_generator import MazeGenerator
 from display import MazeView, render
 
@@ -41,6 +41,21 @@ def build_view(
     )
 
 
+def new_maze(cfg: MazeConfig, seed: Optional[int]) -> MazeView:
+    """Genera un laberinto, lo guarda y devuelve su vista."""
+    maze = MazeGenerator(cfg.width, cfg.height, seed)
+    if not maze.pattern_42:
+        print("Aviso: el laberinto es demasiado pequeño para el '42'",
+              file=sys.stderr)
+    if cfg.entry in maze.pattern_42 or cfg.exit in maze.pattern_42:
+        raise ConfigError("ENTRY o EXIT caen dentro del patrón '42'")
+    maze.generate_perfect()
+    route = maze.solve(cfg.entry, cfg.exit)
+    write_output(cfg.output_file, maze, cfg.entry, cfg.exit, route)
+    print(f"Laberinto guardado en {cfg.output_file}")
+    return build_view(maze, cfg.entry, cfg.exit, route)
+
+
 def main() -> int:
     """Lee el config, genera el laberinto y escribe el fichero, y dibuja el laberinto."""
     if len(sys.argv) != 2:
@@ -52,26 +67,28 @@ def main() -> int:
         print(f"Error de configuración: {error}", file=sys.stderr)
         return 1
 
-    maze = MazeGenerator(cfg.width, cfg.height, cfg.seed)
-    if not maze.pattern_42:
-        print("Aviso: el laberinto es demasiado pequeño para el '42'",
-              file=sys.stderr)
-    if cfg.entry in maze.pattern_42 or cfg.exit in maze.pattern_42:
-        print("Error: ENTRY o EXIT caen dentro del patrón '42'",
-               file=sys.stderr)
-        return 1
-    maze.generate_perfect()
-    route = maze.solve(cfg.entry, cfg.exit)
-
     try:
-        write_output(cfg.output_file, maze, cfg.entry, cfg.exit, route)
-    except OSError as error:
-        print(f"No se pudo escribir el fichero: {error}", file=sys.stderr)
+        view = new_maze(cfg, cfg.seed)
+    except (ConfigError, OSError) as error:
+        print(f"Error: {error}", file=sys.stderr)
         return 1
-    print(f"Laberinto guardado en {cfg.output_file}")
-    view = build_view(maze, cfg.entry, cfg.exit, route)
-    print(render(view, show_path=True, color_index=0))
-    return 0
+
+    while True:
+        print(render(view, show_path=True, color_index=0))
+        print("\n=== A-Maze-ing ===")
+        print("1. Regenerar")
+        print("2. Mostrar/ocultar camino")
+        print("3. Cambiar color")
+        print("4. Salir")
+        try:
+            option = input("Opción (1-4): ").strip()
+        except EOFError:
+            print()
+            return 0
+        if option == "4":
+            return 0
+        if option not in ("1", "2", "3"):
+            print("Opción no válida")
 
 
 if __name__ == "__main__":
