@@ -19,7 +19,8 @@ def write_output(
     lines = maze.to_hex_lines()
     lines.append("")
     lines.append(f"{entry[0]},{entry[1]}")
-    lines.append(f"{exit_point[0]},{exit_point[1]}")                                  # HUECO 1
+    lines.append(f"{exit_point[0]},"
+                 f"{exit_point[1]}")                                  # HUECO 1
     lines.append(route)
     with open(filename, "w", encoding="utf-8") as file:
         file.write("\n".join(lines) + "\n")
@@ -40,6 +41,7 @@ def build_view(
         pattern_42=maze.pattern_42,
     )
 
+
 def new_maze(cfg: MazeConfig, seed: Optional[int]) -> MazeView:
     """Genera un laberinto, lo guarda y devuelve su vista."""
     maze = MazeGenerator(cfg.width, cfg.height, seed)
@@ -50,7 +52,7 @@ def new_maze(cfg: MazeConfig, seed: Optional[int]) -> MazeView:
         raise ConfigError("ENTRY o EXIT caen dentro del patrón '42'")
     maze.generate_perfect()
     if not cfg.perfect:
-        maze.braid() 
+        maze.braid()
     route = maze.solve(cfg.entry, cfg.exit)
     write_output(cfg.output_file, maze, cfg.entry, cfg.exit, route)
     print(f"Laberinto guardado en {cfg.output_file}")
@@ -58,7 +60,7 @@ def new_maze(cfg: MazeConfig, seed: Optional[int]) -> MazeView:
 
 
 def main() -> int:
-    """Lee el config, genera el laberinto y escribe el fichero, y dibuja el laberinto."""
+    """Genera el laberinto y escrib y dibuja el lfichero y el laberinto."""
     if len(sys.argv) != 2:
         print("Uso: python3 a_maze_ing.py config.txt", file=sys.stderr)
         return 1
@@ -75,7 +77,6 @@ def main() -> int:
         return 1
 
     while True:
-        
         print(render(view, show_path=True, color_index=0))
         print("\n=== A-Maze-ing ===")
         print("1. Regenerar")

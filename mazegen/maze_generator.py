@@ -125,7 +125,7 @@ class MazeGenerator:
         return result
 
     def _is_open_block(self, bx: int, by: int) -> bool:
-        """True si el bloque 3x3 con esquina (bx, by) no tiene paredes dentro."""
+        """True si el bloque con esquina (bx, by) no tiene paredes dentro."""
         for y in range(by, by + 3):
             for x in range(bx, bx + 3):
                 cell = self.grid[y][x]
@@ -191,7 +191,7 @@ if __name__ == "__main__":
     plaza = MazeGenerator(3, 3)
     for y in range(3):
         for x in range(3):
-            if x < 2:                
+            if x < 2:
                 plaza.open_wall(x, y, E)
             if y < 2:
                 plaza.open_wall(x, y, S)
