@@ -40,7 +40,6 @@ def build_view(
         pattern_42=maze.pattern_42,
     )
 
-
 def new_maze(cfg: MazeConfig, seed: Optional[int]) -> MazeView:
     """Genera un laberinto, lo guarda y devuelve su vista."""
     maze = MazeGenerator(cfg.width, cfg.height, seed)
@@ -50,6 +49,8 @@ def new_maze(cfg: MazeConfig, seed: Optional[int]) -> MazeView:
     if cfg.entry in maze.pattern_42 or cfg.exit in maze.pattern_42:
         raise ConfigError("ENTRY o EXIT caen dentro del patrón '42'")
     maze.generate_perfect()
+    if not cfg.perfect:
+        maze.braid() 
     route = maze.solve(cfg.entry, cfg.exit)
     write_output(cfg.output_file, maze, cfg.entry, cfg.exit, route)
     print(f"Laberinto guardado en {cfg.output_file}")

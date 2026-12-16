@@ -38,7 +38,7 @@ class MazeGenerator:
         """Coloca el '42' en el centro. Devuelve vacío si no cabe."""
         if self.width < PATTERN_W + 2 or self.height < PATTERN_H + 2:
             return set()
-        ox = (self.width - PATTERN_W) // 2
+        ox = self.width // 2 - 3
         oy = (self.height - PATTERN_H) // 2
         return {(ox + x, oy + y) for x, y in PATTERN_42}
 
@@ -144,6 +144,26 @@ class MazeGenerator:
                     return True
         return False
 
+    def braid(self) -> None:
+        """Quita callejones abriendo una pared más (modo Pac-Man)."""
+        for x, y in self._dead_ends():
+            if self.grid[y][x] not in (7, 11, 13, 14):
+                continue                              # ya no es callejón
+            options: List[int] = []
+            for direction, (dx, dy, _) in MOVES.items():
+                nx, ny = x + dx, y + dy
+                inside = 0 <= nx < self.width and 0 <= ny < self.height
+                closed = self.grid[y][x] & direction
+                if inside and closed and (nx, ny) not in self.pattern_42:
+                    options.append(direction)
+            self.rng.shuffle(options)                 # al azar, con semilla
+            for direction in options:
+                self.open_wall(x, y, direction)       # pruebo
+                if self._would_make_plaza(x, y):                  # HUECO 1
+                    self.close_wall(x, y, direction)                          # HUECO 2
+                else:
+                    break
+
     def to_hex_lines(self) -> List[str]:
         """Devuelve cada fila del laberinto en hexadecimal"""
         lineas: List[str] = []
@@ -170,8 +190,7 @@ if __name__ == "__main__":
     plaza = MazeGenerator(3, 3)
     for y in range(3):
         for x in range(3):
-            if x < 2:
-                plaza.open_wall(x, y, E)
+            if x < 2:                plaza.open_wall(x, y, E)
             if y < 2:
                 plaza.open_wall(x, y, S)
     print(plaza.to_hex_lines(), plaza._is_open_block(0, 0))
@@ -181,3 +200,9 @@ if __name__ == "__main__":
     print(plaza._would_make_plaza(1, 1))   # True: vuelve a ser plaza
     plaza.close_wall(1, 1, E)
     print(plaza._would_make_plaza(1, 1))   # False
+    pac = MazeGenerator(5, 4, seed=42)
+    pac.generate_perfect()
+    pac.braid()
+    for linea in pac.to_hex_lines():
+        print(linea)
+    print(pac._dead_ends())
