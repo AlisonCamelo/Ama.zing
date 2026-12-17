@@ -74,7 +74,6 @@ def main() -> int:
         return 1
 
     while True:
-        
         print(render(view, show_path=True, color_index=0))
         print("\n=== A-Maze-ing ===")
         print("1. Regenerar")
