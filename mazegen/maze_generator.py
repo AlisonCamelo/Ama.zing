@@ -20,6 +20,7 @@ PATTERN_42: List[Tuple[int, int]] = [
 ]
 PATTERN_W, PATTERN_H = 7, 5
 
+
 class MazeGenerator:
     """Genera laberintos sobre una cuadricula de celdas."""
 
@@ -38,7 +39,7 @@ class MazeGenerator:
         """Coloca el '42' en el centro. Devuelve vacío si no cabe."""
         if self.width < PATTERN_W + 2 or self.height < PATTERN_H + 2:
             return set()
-        ox = (self.width - PATTERN_W) // 2
+        ox = self.width // 2 - 3
         oy = (self.height - PATTERN_H) // 2
         return {(ox + x, oy + y) for x, y in PATTERN_42}
 
@@ -124,7 +125,7 @@ class MazeGenerator:
         return result
 
     def _is_open_block(self, bx: int, by: int) -> bool:
-        """True si el bloque 3x3 con esquina (bx, by) no tiene paredes dentro."""
+        """True si el bloque con esquina (bx, by) no tiene paredes dentro."""
         for y in range(by, by + 3):
             for x in range(bx, bx + 3):
                 cell = self.grid[y][x]
@@ -144,6 +145,26 @@ class MazeGenerator:
                     return True
         return False
 
+    def braid(self) -> None:
+        """Quita callejones abriendo una pared más (modo Pac-Man)."""
+        for x, y in self._dead_ends():
+            if self.grid[y][x] not in (7, 11, 13, 14):
+                continue
+            options: List[int] = []
+            for direction, (dx, dy, _) in MOVES.items():
+                nx, ny = x + dx, y + dy
+                inside = 0 <= nx < self.width and 0 <= ny < self.height
+                closed = self.grid[y][x] & direction
+                if inside and closed and (nx, ny) not in self.pattern_42:
+                    options.append(direction)
+            self.rng.shuffle(options)
+            for direction in options:
+                self.open_wall(x, y, direction)
+                if self._would_make_plaza(x, y):
+                    self.close_wall(x, y, direction)
+                else:
+                    break
+
     def to_hex_lines(self) -> List[str]:
         """Devuelve cada fila del laberinto en hexadecimal"""
         lineas: List[str] = []
@@ -160,7 +181,7 @@ if __name__ == "__main__":
     maze.generate_perfect()
     for linea in maze.to_hex_lines():
         print(linea)
-    print(maze.solve((0,0), (4, 3)))
+    print(maze.solve((0, 0), (4, 3)))
     print(maze._dead_ends())
     test = MazeGenerator(2, 1)
     test.open_wall(0, 0, E)
@@ -181,3 +202,9 @@ if __name__ == "__main__":
     print(plaza._would_make_plaza(1, 1))   # True: vuelve a ser plaza
     plaza.close_wall(1, 1, E)
     print(plaza._would_make_plaza(1, 1))   # False
+    pac = MazeGenerator(5, 4, seed=42)
+    pac.generate_perfect()
+    pac.braid()
+    for linea in pac.to_hex_lines():
+        print(linea)
+    print(pac._dead_ends())
