@@ -5,7 +5,7 @@ from typing import Optional, Tuple
 
 from config_parser import ConfigError, MazeConfig, load_config
 from mazegen.maze_generator import MazeGenerator
-from display import MazeView, render
+from display import MazeView, color_name, render
 
 
 def write_output(
@@ -61,6 +61,8 @@ def new_maze(cfg: MazeConfig, seed: Optional[int]) -> MazeView:
 
 def main() -> int:
     """Genera el laberinto y escrib y dibuja el lfichero y el laberinto."""
+    show_path = False
+    color_index = 0
     if len(sys.argv) != 2:
         print("Uso: python3 a_maze_ing.py config.txt", file=sys.stderr)
         return 1
@@ -76,21 +78,34 @@ def main() -> int:
         print(f"Error: {error}", file=sys.stderr)
         return 1
 
+        show_path = True
+    color_index = 0
+
     while True:
-        print(render(view, show_path=True, color_index=0))
+        print(render(view, show_path, color_index))
         print("\n=== A-Maze-ing ===")
         print("1. Regenerar")
         print("2. Mostrar/ocultar camino")
-        print("3. Cambiar color")
+        print(f"3. Cambiar color (actual: {color_name(color_index)})")
         print("4. Salir")
         try:
             option = input("Opción (1-4): ").strip()
         except EOFError:
             print()
             return 0
-        if option == "4":
+
+        if option == "1":
+            try:
+                view = new_maze(cfg, None)
+            except (ConfigError, OSError) as error:
+                print(f"Error: {error}", file=sys.stderr)
+        elif option == "2":
+            show_path = not show_path
+        elif option == "3":
+            color_index += 1
+        elif option == "4":
             return 0
-        if option not in ("1", "2", "3"):
+        else:
             print("Opción no válida")
 
 
