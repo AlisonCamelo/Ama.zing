@@ -18,16 +18,7 @@ MOVES: Dict[str, Tuple[int, int]] = {
 
 @dataclass
 class MazeView:
-    """Datos que necesita el dibujo del laberinto.
-
-    Attributes:
-        grid: Matriz grid[y][x] con valores 0-15. Cada bit a 1 indica
-            un muro cerrado (N=1, E=2, S=4, W=8).
-        entry: Coordenadas (x, y) de la entrada.
-        exit: Coordenadas (x, y) de la salida.
-        path: Camino más corto con las letras N, E, S, W.
-        pattern_42: Coordenadas (x, y) de las celdas del patrón "42".
-    """
+    """Datos que necesita el dibujo del laberinto."""
 
     grid: List[List[int]]
     entry: Tuple[int, int]
@@ -37,20 +28,7 @@ class MazeView:
 
 
 def path_cells(entry: Tuple[int, int], path: str) -> Set[Tuple[int, int]]:
-    """Convierte un camino en letras en el conjunto de celdas que recorre.
-
-    Args:
-        entry: Coordenadas (x, y) de la celda de partida.
-        path: Camino con las letras N, E, S, W.
-
-    Returns:
-        Conjunto con las coordenadas (x, y) de todas las celdas del
-        camino, incluida la de partida.
-
-    Raises:
-        ValueError: Si el camino contiene una letra distinta de N, E,
-            S o W.
-    """
+    """Convierte un camino en letras en el conjunto de celdas que recorre."""
     x, y = entry
     cells: Set[Tuple[int, int]] = {(x, y)}
     for letter in path:
@@ -80,12 +58,13 @@ def check_walls(grid: List[List[int]]) -> bool:
 
 # (nombre, codigo de color ANSI de 256 colores) para los muros
 WALL_COLORS: List[Tuple[str, int]] = [
-    ("rojo", 160),
-    ("azul marino", 19),
+    ("rosa", 198),
+    ("azul", 19),
+    ("rojo", 196),
 ]
 PATH_COLOR = 255
 ENTRY_COLOR = 39
-EXIT_COLOR = 214
+EXIT_COLOR = 226
 PATTERN_COLOR = 25
 RESET = "\033[0m"
 
@@ -104,21 +83,7 @@ def paint(color: int) -> str:
 
 
 def build_canvas(view: MazeView, show_path: bool) -> List[List[str]]:
-    """Convierte la cuadricula en un lienzo de (2h+1) x (2w+1) marcas.
-
-    La celda (x, y) ocupa la posicion (2y+1, 2x+1) del lienzo; las
-    posiciones pares son muros o pasillos entre celdas.
-
-    Args:
-        view: Datos del laberinto a dibujar.
-        show_path: True para marcar el camino mas corto.
-
-    Returns:
-        Lienzo indexado como canvas[fila][columna].
-
-    Raises:
-        ValueError: Si el camino contiene una letra invalida.
-    """
+    """Convierte la cuadricula en un lienzo de (2h+1) x (2w+1) marcas."""
     height = len(view.grid)
     width = len(view.grid[0])
     canvas = [[WALL] * (2 * width + 1) for _ in range(2 * height + 1)]
@@ -154,19 +119,7 @@ def build_canvas(view: MazeView, show_path: bool) -> List[List[str]]:
 
 
 def render(view: MazeView, show_path: bool, color_index: int) -> str:
-    """Dibuja el laberinto como texto para mostrarlo en la terminal.
-
-    Args:
-        view: Datos del laberinto a dibujar.
-        show_path: True para resaltar el camino más corto.
-        color_index: Posición en la lista de colores de los muros.
-
-    Returns:
-        El laberinto dibujado, listo para imprimir.
-
-    Raises:
-        ValueError: Si el camino contiene una letra inválida.
-    """
+    """Dibuja el laberinto como texto para mostrarlo en la terminal."""
     wall_color = WALL_COLORS[color_index % len(WALL_COLORS)][1]
     colors = {
         WALL: wall_color,
@@ -185,16 +138,3 @@ def render(view: MazeView, show_path: bool, color_index: int) -> str:
                 parts.append(paint(colors[mark]))
         lines.append("".join(parts))
     return "\n".join(lines)
-
-
-if __name__ == "__main__":
-    example = MazeView(
-        grid=[[9, 5, 3], [10, 15, 10], [14, 13, 6]],
-        entry=(0, 0),
-        exit=(2, 2),
-        path="EESS",
-        pattern_42={(1, 1)},
-    )
-    print(check_walls(example.grid))
-    print(sorted(path_cells(example.entry, example.path)))
-    print(render(example, True, 0))

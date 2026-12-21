@@ -60,7 +60,7 @@ def new_maze(cfg: MazeConfig, seed: Optional[int]) -> MazeView:
 
 
 def main() -> int:
-    """Genera el laberinto y escrib y dibuja el lfichero y el laberinto."""
+    """Genera el laberinto, escribe el fichero y lo dibuja en la terminal."""
     show_path = False
     color_index = 0
     if len(sys.argv) != 2:
@@ -71,16 +71,11 @@ def main() -> int:
     except ConfigError as error:
         print(f"Error de configuración: {error}", file=sys.stderr)
         return 1
-
     try:
         view = new_maze(cfg, cfg.seed)
     except (ConfigError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
-
-        show_path = True
-    color_index = 0
-
     while True:
         print(render(view, show_path, color_index))
         print("\n=== A-Maze-ing ===")
@@ -93,7 +88,6 @@ def main() -> int:
         except EOFError:
             print()
             return 0
-
         if option == "1":
             try:
                 view = new_maze(cfg, None)
