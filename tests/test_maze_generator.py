@@ -16,6 +16,7 @@ def test_paredes_coherentes() -> None:
                     vecina = bool(maze.grid[ny][nx] & opposite)
                     assert mia == vecina
 
+
 def test_misma_semilla() -> None:
     """Con la misma semilla sale el mismo laberinto."""
     maze_a = MazeGenerator(20, 15, seed=42)
@@ -23,6 +24,7 @@ def test_misma_semilla() -> None:
     maze_b = MazeGenerator(20, 15, seed=42)
     maze_b.generate_perfect()
     assert maze_a.grid == maze_b.grid
+
 
 def test_42_cerrado() -> None:
     """Las celdas del '42' tienen las 4 paredes cerradas."""
