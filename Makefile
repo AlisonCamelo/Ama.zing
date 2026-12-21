@@ -4,7 +4,7 @@ PIP      = $(VENV)/bin/pip
 MAIN     = a_maze_ing.py
 CONFIG   = config.txt
 
-.PHONY: install run debug lint lint-strict clean
+.PHONY: install run debug lint lint-strict clean test
 
 install:
 	$(PYTHON) -m venv $(VENV)
@@ -26,6 +26,9 @@ lint:
 lint-strict:
 	$(VENV)/bin/flake8 .
 	$(VENV)/bin/mypy . --strict
+
+test:
+	$(VENV)/bin/python -m pytest -q tests
 
 clean:
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +

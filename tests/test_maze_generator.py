@@ -1,0 +1,17 @@
+"""Tests del generador de laberintos (mazegen)."""
+
+from mazegen.maze_generator import MOVES, MazeGenerator
+
+
+def test_paredes_coherentes() -> None:
+    """Cada pared compartida está igual en las dos celdas vecinas."""
+    maze = MazeGenerator(20, 15, seed=42)
+    maze.generate_perfect()
+    for y in range(maze.height):
+        for x in range(maze.width):
+            for direction, (dx, dy, opposite) in MOVES.items():
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < maze.width and 0 <= ny < maze.height:
+                    mia = bool(maze.grid[y][x] & direction)
+                    vecina = bool(maze.grid[ny][nx] & opposite)
+                    assert mia == vecina
