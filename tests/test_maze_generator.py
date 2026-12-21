@@ -23,3 +23,11 @@ def test_misma_semilla() -> None:
     maze_b = MazeGenerator(20, 15, seed=42)
     maze_b.generate_perfect()
     assert maze_a.grid == maze_b.grid
+
+def test_42_cerrado() -> None:
+    """Las celdas del '42' tienen las 4 paredes cerradas."""
+    maze = MazeGenerator(20, 15, seed=42)
+    maze.generate_perfect()
+    assert len(maze.pattern_42) > 0
+    for x, y in maze.pattern_42:
+        assert maze.grid[y][x] == 15
