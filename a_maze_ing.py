@@ -1,5 +1,6 @@
 """Programa principal de A-Maze-ing."""
 
+import os
 import sys
 from typing import Optional, Tuple
 
@@ -19,8 +20,7 @@ def write_output(
     lines = maze.to_hex_lines()
     lines.append("")
     lines.append(f"{entry[0]},{entry[1]}")
-    lines.append(f"{exit_point[0]},"
-                 f"{exit_point[1]}")                                  # HUECO 1
+    lines.append(f"{exit_point[0]},{exit_point[1]}")
     lines.append(route)
     with open(filename, "w", encoding="utf-8") as file:
         file.write("\n".join(lines) + "\n")
@@ -70,6 +70,10 @@ def main() -> int:
         cfg = load_config(sys.argv[1])
     except ConfigError as error:
         print(f"Error de configuración: {error}", file=sys.stderr)
+        return 1
+    if os.path.realpath(cfg.output_file) == os.path.realpath(sys.argv[1]):
+        print("Error de configuración: OUTPUT_FILE no puede ser el "
+              "propio fichero de configuración", file=sys.stderr)
         return 1
     try:
         view = new_maze(cfg, cfg.seed)
