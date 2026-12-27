@@ -29,7 +29,7 @@ installed with `pip` and used in other projects.
 ### Install
 
 ```bash
-make install        # creates .venv and installs flake8, mypy and pytest
+make install        # creates .venv and installs flake8, mypy, pytest and build
 ```
 
 ### Run
@@ -55,6 +55,7 @@ The program writes the maze to `OUTPUT_FILE`, draws it and shows a menu:
 | `make debug` | Runs the program with `pdb` |
 | `make lint` | `flake8` + `mypy` with the flags required by the subject |
 | `make lint-strict` | `flake8` + `mypy --strict` |
+| `make test` | Runs the unit tests with `pytest` |
 | `make clean` | Removes `__pycache__`, `.mypy_cache` and `.pytest_cache` |
 
 ## Configuration file
@@ -187,33 +188,60 @@ cells_42 = maze.pattern_42            # set of (x, y) cells of the "42"
 
 ### Roles
 
-- **acamelo (Alison Camelo):** configuration parser, maze generation
-  (`MazeGenerator`), perfect and Pac-Man modes, shortest path, `mazegen`
-  package.
-- **brunofe2- (Bruno Fernández):** terminal display (`display.py`), menu and
-  colours.
-
-[PENDIENTE: confirmar con Bruno quién hizo `a_maze_ing.py`, el Makefile y los tests.]
+- **acamelo (Alison Camelo):** the reusable `mazegen` package
+  (`MazeGenerator`: grid and wall coherence, DFS generation with a seed, the
+  "42" pattern, BFS shortest path, Pac-Man mode with braiding and the 3 x 3
+  rule), writing the output file and the error handling in `a_maze_ing.py`,
+  the maximum size check in the parser, packaging (`pyproject.toml`, wheel,
+  `LICENSE.md`), the unit tests and this README.
+- **brunofe2- (Bruno Fernández):** project setup (`Makefile`, `setup.cfg`,
+  `requirements.txt`, default `config.txt`), the configuration parser
+  (`config_parser.py`), the terminal display (`display.py`), the interactive
+  menu and colours, and the integration of the display in `a_maze_ing.py`.
 
 ### Planning and how it evolved
 
-[PENDIENTE: escribid aquí cómo fue de verdad. Guía con lo que hay en el repo:]
+The initial plan (early December) split the project by layer: Bruno on the
+setup, the parser and the display; Alison on the generator, the solver and
+the package. The first thing we agreed on was the data format shared by both
+parts: `grid[y][x]` holds a number from 0 to 15 where each bit is a closed
+wall (N=1, E=2, S=4, W=8). With that contract, the display could be built and
+tested with sample grids while the generator was still in progress.
 
-- Week 1 (early December): reading the subject, splitting the work, first
-  version of the display.
-- Week 2: configuration parser and perfect maze generation.
-- Week 3: "42" pattern, Pac-Man mode, shortest path, pip package.
-- Final week: README, tests, internal review and submission.
+Planned timeline: representation and parser (week 1), perfect maze (week 2),
+"42", Pac-Man mode and shortest path (week 3), package, README and review
+(week 4).
+
+How it really went:
+
+- **Late November - early December:** Bruno set up the repository, the
+  Makefile and the configuration parser earlier than planned, so the parser
+  stayed on his side.
+- **First week of December:** Alison worked on paper first (drawing small
+  mazes and encoding them in hexadecimal by hand) before writing code. This
+  made the start slower than planned, but the rest went faster.
+- **10 - 16 December:** wall handling, DFS generation with a seed, BFS,
+  output file, "42" pattern, Pac-Man mode and the `mazegen` wheel, checked
+  with `maze_analyzer.py` in both modes.
+- **17 - 18 December:** interactive menu, colours and display integration.
+- **21 - 28 December:** README, unit tests, cleanup and final review together.
 
 ### What worked well and what we would improve
 
-[PENDIENTE: 2-3 frases cada uno, sinceras. Ejemplo: what worked: clear split
-of the work; improve: start earlier, write tests from the beginning.]
+**What worked well:** agreeing on the grid format at the start, so we could
+work in parallel; testing each piece by hand on small examples before using
+it in bigger mazes; validating every change with `maze_analyzer.py`,
+`flake8` and `mypy`.
+
+**What we would improve:** coordinate Git better (we had merge conflicts when
+we both edited `a_maze_ing.py`; pulling before working, or using branches,
+would avoid them); write the tests from the beginning instead of at the end;
+start the algorithmic part earlier, because it needed more time than planned.
 
 ### Tools
 
-Git and GitHub, VS Code, flake8, mypy, pytest, `maze_analyzer.py` (the
-checker provided by 42) to validate the output files.
+Git and GitHub, VS Code, flake8, mypy, pytest, and `maze_analyzer.py` (the
+checker provided by 42 with the subject) to validate the output files.
 
 ## Resources
 
@@ -228,10 +256,20 @@ checker provided by 42) to validate the output files.
 
 ### Use of AI
 
-We used AI (Claude) as a tutor: to explain concepts (bits for the walls, DFS,
-BFS, packaging), to review our code and point out bugs, to check the output
-with `maze_analyzer.py` on many sizes and seeds, and to help structure this
-README. The design decisions and the code were written and understood by us;
-we can explain every part of it.
+We used AI (Claude, by Anthropic) as a tutor and reviewer:
 
-[PENDIENTE: ajustad esta frase a lo que hizo cada uno con la IA, que sea verdad.]
+- **Learning the concepts:** wall bits and coherence, DFS, BFS, braiding,
+  the 3 x 3 rule and Python packaging were explained step by step, with paper
+  exercises (drawing small mazes and encoding them by hand) before any code.
+- **Generator (`mazegen`):** for the more complex functions (DFS, BFS,
+  braiding, the 3 x 3 check) the AI proposed the structure and code skeletons;
+  Alison completed them, ran them, fixed the errors and checked each piece
+  against hand-made examples. We then went through every function line by
+  line so we can explain and modify it.
+- **Review and testing:** spotting bugs (x/y order, indentation, flake8 and
+  mypy errors), checking many sizes and seeds with `maze_analyzer.py`, and
+  checking the error handling.
+- **Documentation:** help to structure and write this README in English.
+
+<!-- TODO (Bruno, before submitting): add one line about how you used AI for
+the display, the menu and the parser, or say that you did not use it. -->
