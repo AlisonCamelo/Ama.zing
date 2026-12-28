@@ -193,11 +193,14 @@ cells_42 = maze.pattern_42            # set of (x, y) cells of the "42"
   "42" pattern, BFS shortest path, Pac-Man mode with braiding and the 3 x 3
   rule), writing the output file and the error handling in `a_maze_ing.py`,
   the maximum size check in the parser, packaging (`pyproject.toml`, wheel,
-  `LICENSE.md`), the unit tests and this README.
+  `LICENSE.md`) and this README.
 - **brunofe2- (Bruno Fernández):** project setup (`Makefile`, `setup.cfg`,
   `requirements.txt`, default `config.txt`), the configuration parser
   (`config_parser.py`), the terminal display (`display.py`), the interactive
   menu and colours, and the integration of the display in `a_maze_ing.py`.
+- **Both:** the unit tests and testing the program (sizes, seeds, both modes
+  and broken configuration files), and reviewing the whole code together so
+  each of us understands and can modify the other's part.
 
 ### Planning and how it evolved
 
@@ -224,14 +227,15 @@ How it really went:
   output file, "42" pattern, Pac-Man mode and the `mazegen` wheel, checked
   with `maze_analyzer.py` in both modes.
 - **17 - 18 December:** interactive menu, colours and display integration.
-- **21 - 28 December:** README, unit tests, cleanup and final review together.
+- **21 - 28 December:** README, unit tests, testing, cleanup and a final code
+  review together.
 
 ### What worked well and what we would improve
 
 **What worked well:** agreeing on the grid format at the start, so we could
 work in parallel; testing each piece by hand on small examples before using
 it in bigger mazes; validating every change with `maze_analyzer.py`,
-`flake8` and `mypy`.
+`flake8` and `mypy`; reviewing the code together at the end.
 
 **What we would improve:** coordinate Git better (we had merge conflicts when
 we both edited `a_maze_ing.py`; pulling before working, or using branches,
