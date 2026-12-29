@@ -273,7 +273,7 @@ We used AI (Claude, by Anthropic) as a tutor and reviewer:
 - **Review and testing:** spotting bugs (x/y order, indentation, flake8 and
   mypy errors), checking many sizes and seeds with `maze_analyzer.py`, and
   checking the error handling.
-- **Documentation:** help to structure and write this README in English.
-
-<!-- TODO (Bruno, before submitting): add one line about how you used AI for
-the display, the menu and the parser, or say that you did not use it. -->
+- **Parser, display and menu:** Bruno used AI only as a tool to understand the
+  code better.
+- **Documentation:** help to structure and write this README and the docstrings
+  in English.

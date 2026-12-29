@@ -1,4 +1,4 @@
-# Configuración por defecto de A-Maze-ing
+# Default configuration of A-Maze-ing
 WIDTH=20
 HEIGHT=15
 ENTRY=0,0
