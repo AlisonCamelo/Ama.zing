@@ -1,4 +1,4 @@
-""" Generador de laberintos reutilizable (Paquete mazegen) """
+"""Reusable maze generator (mazegen package)."""
 
 import random
 from typing import Dict, List, Optional, Set, Tuple
@@ -22,11 +22,21 @@ PATTERN_W, PATTERN_H = 7, 5
 
 
 class MazeGenerator:
-    """Genera laberintos sobre una cuadricula de celdas."""
+    """Generate mazes on a grid of cells.
+
+    Each cell is an integer from 0 to 15 where every bit set to 1 is a
+    closed wall (N=1, E=2, S=4, W=8).
+    """
 
     def __init__(self, width: int, height: int,
                  seed: Optional[int] = None) -> None:
-        """Crea un laberinto con todas las paredes cerradas."""
+        """Create a maze with every wall closed.
+
+        Args:
+            width: Number of columns.
+            height: Number of rows.
+            seed: Random seed; the same seed gives the same maze.
+        """
         self.width = width
         self.height = height
         self.grid: List[List[int]] = [
@@ -36,7 +46,11 @@ class MazeGenerator:
         self.pattern_42: Set[Tuple[int, int]] = self._place_pattern()
 
     def _place_pattern(self) -> Set[Tuple[int, int]]:
-        """Coloca el '42' en el centro. Devuelve vacío si no cabe."""
+        """Place the "42" in the centre of the maze.
+
+        Returns:
+            The (x, y) cells of the "42", or an empty set if it does not fit.
+        """
         if self.width < PATTERN_W + 2 or self.height < PATTERN_H + 2:
             return set()
         ox = self.width // 2 - 3
@@ -44,20 +58,41 @@ class MazeGenerator:
         return {(ox + x, oy + y) for x, y in PATTERN_42}
 
     def open_wall(self, x: int, y: int, direction: int) -> None:
-        """Abre la pared en 'direction' y la de la vecina (coherencia)."""
+        """Open a wall in a cell and in its neighbour (coherence).
+
+        Args:
+            x: Column of the cell.
+            y: Row of the cell.
+            direction: Wall to open (N, E, S or W).
+        """
         dx, dy, opposite = MOVES[direction]
         self.grid[y][x] &= ~direction
         self.grid[y + dy][x + dx] &= ~opposite
 
     def close_wall(self, x: int, y: int, direction: int) -> None:
-        """Cierra la pared en 'direction' y la de la vecina (coherencia)."""
+        """Close a wall in a cell and in its neighbour (coherence).
+
+        Args:
+            x: Column of the cell.
+            y: Row of the cell.
+            direction: Wall to close (N, E, S or W).
+        """
         dx, dy, opposite = MOVES[direction]
         self.grid[y][x] |= direction
         self.grid[y + dy][x + dx] |= opposite
 
     def _unvisited_neighbors(self, x: int, y: int,
                              visited: List[List[bool]]) -> List[int]:
-        """Direcciones hacia vecinas dentro del laberinto y no visitadas."""
+        """Find the neighbours inside the maze not visited yet.
+
+        Args:
+            x: Column of the cell.
+            y: Row of the cell.
+            visited: Grid of cells already visited.
+
+        Returns:
+            The directions that lead to those neighbours.
+        """
         result: List[int] = []
         for direction, (dx, dy, _) in MOVES.items():
             nx, ny = x + dx, y + dy
@@ -67,7 +102,12 @@ class MazeGenerator:
         return result
 
     def generate_perfect(self, start_x: int = 0, start_y: int = 0) -> None:
-        """Genera un laberinto perfecto con DFS (recursive backtracker)."""
+        """Generate a perfect maze with DFS (recursive backtracker).
+
+        Args:
+            start_x: Column where the generation starts.
+            start_y: Row where the generation starts.
+        """
         visited = [[False] * self.width for _ in range(self.height)]
         for px, py in self.pattern_42:
             visited[py][px] = True
@@ -86,7 +126,15 @@ class MazeGenerator:
             stack.append((x + dx, y + dy))
 
     def solve(self, start: Tuple[int, int], goal: Tuple[int, int]) -> str:
-        """Camino más corto de start a goal (BFS), en letras N, E, S, W."""
+        """Find the shortest path between two cells with BFS.
+
+        Args:
+            start: Starting cell (x, y).
+            goal: Target cell (x, y).
+
+        Returns:
+            The path as a string of N, E, S and W letters.
+        """
         letters = {N: "N", E: "E", S: "S", W: "W"}
         came_from: Dict[Tuple[int, int], Tuple[Tuple[int, int], int]] = {}
         queue = deque([start])
@@ -115,7 +163,11 @@ class MazeGenerator:
         return "".join(path)
 
     def _dead_ends(self) -> List[Tuple[int, int]]:
-        """Celdas con 3 paredes cerradas (callejones), sin contar el 42."""
+        """Find the cells with 3 closed walls, ignoring the "42".
+
+        Returns:
+            The (x, y) position of each dead end.
+        """
         result: List[Tuple[int, int]] = []
         for y in range(self.height):
             for x in range(self.width):
@@ -125,7 +177,15 @@ class MazeGenerator:
         return result
 
     def _is_open_block(self, bx: int, by: int) -> bool:
-        """True si el bloque con esquina (bx, by) no tiene paredes dentro."""
+        """Check whether a 3x3 block has no walls inside.
+
+        Args:
+            bx: Column of the top-left cell of the block.
+            by: Row of the top-left cell of the block.
+
+        Returns:
+            True if the block is completely open.
+        """
         for y in range(by, by + 3):
             for x in range(bx, bx + 3):
                 cell = self.grid[y][x]
@@ -136,7 +196,15 @@ class MazeGenerator:
         return True
 
     def _would_make_plaza(self, x: int, y: int) -> bool:
-        """True si algún bloque 3x3 que contiene (x, y) está abierto."""
+        """Check whether a cell belongs to an open 3x3 block.
+
+        Args:
+            x: Column of the cell.
+            y: Row of the cell.
+
+        Returns:
+            True if any 3x3 block that contains the cell is open.
+        """
         for by in range(y - 2, y + 1):
             for bx in range(x - 2, x + 1):
                 inside = (0 <= bx <= self.width - 3
@@ -146,7 +214,7 @@ class MazeGenerator:
         return False
 
     def braid(self) -> None:
-        """Quita callejones abriendo una pared más (modo Pac-Man)."""
+        """Remove dead ends by opening one more wall (Pac-Man mode)."""
         for x, y in self._dead_ends():
             if self.grid[y][x] not in (7, 11, 13, 14):
                 continue
@@ -166,7 +234,11 @@ class MazeGenerator:
                     break
 
     def to_hex_lines(self) -> List[str]:
-        """Devuelve cada fila del laberinto en hexadecimal"""
+        """Convert the maze to hexadecimal text.
+
+        Returns:
+            One string per row, with one hexadecimal digit per cell.
+        """
         lineas: List[str] = []
         for fila in self.grid:
             letras = []

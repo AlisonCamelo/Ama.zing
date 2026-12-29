@@ -1,4 +1,4 @@
-"""Representación del laberinto en la terminal."""
+"""Draw the maze in the terminal."""
 
 from dataclasses import dataclass
 from typing import Dict, List, Set, Tuple
@@ -18,7 +18,7 @@ MOVES: Dict[str, Tuple[int, int]] = {
 
 @dataclass
 class MazeView:
-    """Datos que necesita el dibujo del laberinto."""
+    """Data needed to draw the maze."""
 
     grid: List[List[int]]
     entry: Tuple[int, int]
@@ -28,7 +28,18 @@ class MazeView:
 
 
 def path_cells(entry: Tuple[int, int], path: str) -> Set[Tuple[int, int]]:
-    """Convierte un camino en letras en el conjunto de celdas que recorre."""
+    """Convert a path in letters to the set of cells it crosses.
+
+    Args:
+        entry: Starting cell (x, y).
+        path: Path as N, E, S and W letters.
+
+    Returns:
+        The (x, y) cells of the path.
+
+    Raises:
+        ValueError: If the path contains an invalid letter.
+    """
     x, y = entry
     cells: Set[Tuple[int, int]] = {(x, y)}
     for letter in path:
@@ -42,7 +53,14 @@ def path_cells(entry: Tuple[int, int], path: str) -> Set[Tuple[int, int]]:
 
 
 def check_walls(grid: List[List[int]]) -> bool:
-    """Comprueba que los muros compartidos coinciden en ambas celdas."""
+    """Check that shared walls match in both cells.
+
+    Args:
+        grid: Maze grid, with the closed walls as bits.
+
+    Returns:
+        True if every shared wall is coherent.
+    """
     height = len(grid)
     width = len(grid[0])
     for y in range(height):
@@ -73,17 +91,42 @@ WALL, OPEN, ROUTE, START, GOAL, PATTERN = "#", " ", ".", "E", "X", "4"
 
 
 def color_name(color_index: int) -> str:
-    """Nombre del color de muros que corresponde a un indice."""
+    """Get the name of a wall colour.
+
+    Args:
+        color_index: Position of the colour in the list (it wraps around).
+
+    Returns:
+        The name of the colour.
+    """
     return WALL_COLORS[color_index % len(WALL_COLORS)][0]
 
 
 def paint(color: int) -> str:
-    """Devuelve dos espacios con fondo de color (una 'celda' visual)."""
+    """Paint one visual 'cell': two spaces with a background colour.
+
+    Args:
+        color: ANSI 256-colour code.
+
+    Returns:
+        The text with the colour codes.
+    """
     return f"\033[48;5;{color}m  {RESET}"
 
 
 def build_canvas(view: MazeView, show_path: bool) -> List[List[str]]:
-    """Convierte la cuadricula en un lienzo de (2h+1) x (2w+1) marcas."""
+    """Convert the grid to a canvas of (2h+1) x (2w+1) marks.
+
+    Args:
+        view: Maze to draw.
+        show_path: Whether to draw the shortest path.
+
+    Returns:
+        The rows of the canvas.
+
+    Raises:
+        ValueError: If the path contains an invalid letter.
+    """
     height = len(view.grid)
     width = len(view.grid[0])
     canvas = [[WALL] * (2 * width + 1) for _ in range(2 * height + 1)]
@@ -119,7 +162,16 @@ def build_canvas(view: MazeView, show_path: bool) -> List[List[str]]:
 
 
 def render(view: MazeView, show_path: bool, color_index: int) -> str:
-    """Dibuja el laberinto como texto para mostrarlo en la terminal."""
+    """Draw the maze as text for the terminal.
+
+    Args:
+        view: Maze to draw.
+        show_path: Whether to draw the shortest path.
+        color_index: Position of the wall colour in the list.
+
+    Returns:
+        The text ready to print.
+    """
     wall_color = WALL_COLORS[color_index % len(WALL_COLORS)][1]
     colors = {
         WALL: wall_color,
