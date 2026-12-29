@@ -140,19 +140,19 @@ class MazeGenerator:
         queue = deque([start])
         visited = {start}
         while queue:
-            x, y = queue.popleft()            # el primero de la cola
+            x, y = queue.popleft()  # first in, first out
             if (x, y) == goal:
-                break                         # el agua llegó a la salida
+                break  # goal reached
             for direction, (dx, dy, _) in MOVES.items():
                 if self.grid[y][x] & direction:
                     continue
                 nxt = (x + dx, y + dy)
-                if nxt in visited:                       # DECISIÓN 2
+                if nxt in visited:
                     continue
                 visited.add(nxt)
                 came_from[nxt] = ((x, y), direction)
                 queue.append(nxt)
-        # reconstruir: de la salida hacia atrás siguiendo las flechas
+        # rebuild the path backwards, from the goal to the start
         path: List[str] = []
         cell = goal
         while cell != start:
@@ -246,37 +246,3 @@ class MazeGenerator:
                 letras.append(format(numero, "X"))
             lineas.append("".join(letras))
         return lineas
-
-
-if __name__ == "__main__":
-    maze = MazeGenerator(5, 4, seed=42)
-    maze.generate_perfect()
-    for linea in maze.to_hex_lines():
-        print(linea)
-    print(maze.solve((0, 0), (4, 3)))
-    print(maze._dead_ends())
-    test = MazeGenerator(2, 1)
-    test.open_wall(0, 0, E)
-    print(test.to_hex_lines())
-    test.close_wall(0, 0, E)
-    print(test.to_hex_lines())
-    plaza = MazeGenerator(3, 3)
-    for y in range(3):
-        for x in range(3):
-            if x < 2:
-                plaza.open_wall(x, y, E)
-            if y < 2:
-                plaza.open_wall(x, y, S)
-    print(plaza.to_hex_lines(), plaza._is_open_block(0, 0))
-    plaza.close_wall(1, 1, E)
-    print(plaza.to_hex_lines(), plaza._is_open_block(0, 0))
-    plaza.open_wall(1, 1, E)
-    print(plaza._would_make_plaza(1, 1))   # True: vuelve a ser plaza
-    plaza.close_wall(1, 1, E)
-    print(plaza._would_make_plaza(1, 1))   # False
-    pac = MazeGenerator(5, 4, seed=42)
-    pac.generate_perfect()
-    pac.braid()
-    for linea in pac.to_hex_lines():
-        print(linea)
-    print(pac._dead_ends())
