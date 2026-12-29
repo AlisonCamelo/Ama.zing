@@ -2,6 +2,19 @@
 
 # A-Maze-ing
 
+![42 Madrid](https://img.shields.io/badge/42_Madrid-100%2F100-00babc)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)
+![mypy strict](https://img.shields.io/badge/mypy-strict-2a6db2)
+![License: MIT](https://img.shields.io/badge/License-MIT-green)
+
+<p align="center">
+  <img src="docs/maze.svg" width="640"
+       alt="A 20x15 maze with a 42 in the centre and its shortest path">
+</p>
+
+<p align="center"><em>A real maze made by the program (<code>SEED=42</code>):
+blue is the entry, yellow the exit and white the shortest path.</em></p>
+
 ## Description
 
 A-Maze-ing is a maze generator written in Python. It reads a configuration
@@ -15,6 +28,12 @@ It has two modes:
   cells (no loops).
 - **Pac-Man mode** (`PERFECT=False`): the perfect maze is "braided": dead ends
   are opened so the maze has loops and several routes, like a Pac-Man board.
+
+| `PERFECT=True`: 65 steps, one single path | `PERFECT=False`: 39 steps, many routes |
+|---|---|
+| ![Perfect maze](docs/perfect.svg) | ![Pac-Man board](docs/pacman.svg) |
+
+Both mazes come from the same seed: opening the dead ends creates shortcuts.
 
 The generator itself lives in a reusable package, `mazegen`, that can be
 installed with `pip` and used in other projects.
