@@ -1,4 +1,4 @@
-"""Programa principal de A-Maze-ing."""
+"""Main program of A-Maze-ing."""
 
 import os
 import sys
@@ -16,7 +16,15 @@ def write_output(
     exit_point: Tuple[int, int],
     route: str,
 ) -> None:
-    """Escribe el laberinto en el formato del subject."""
+    """Write the maze to a file in the format of the subject.
+
+    Args:
+        filename: Path of the output file.
+        maze: Generated maze.
+        entry: Entry cell (x, y).
+        exit_point: Exit cell (x, y).
+        route: Shortest path as N, E, S and W letters.
+    """
     lines = maze.to_hex_lines()
     lines.append("")
     lines.append(f"{entry[0]},{entry[1]}")
@@ -32,7 +40,17 @@ def build_view(
     exit_point: Tuple[int, int],
     route: str,
 ) -> MazeView:
-    """Empaqueta el laberinto en un MazeView para dibujarlo."""
+    """Pack the maze into a MazeView so it can be drawn.
+
+    Args:
+        maze: Generated maze.
+        entry: Entry cell (x, y).
+        exit_point: Exit cell (x, y).
+        route: Shortest path as N, E, S and W letters.
+
+    Returns:
+        The data needed by the display.
+    """
     return MazeView(
         grid=maze.grid,
         entry=entry,
@@ -43,7 +61,18 @@ def build_view(
 
 
 def new_maze(cfg: MazeConfig, seed: Optional[int]) -> MazeView:
-    """Genera un laberinto, lo guarda y devuelve su vista."""
+    """Generate a maze, save it to the output file and return its view.
+
+    Args:
+        cfg: Validated configuration.
+        seed: Random seed, or None for a random maze.
+
+    Returns:
+        The view of the new maze.
+
+    Raises:
+        ConfigError: If ENTRY or EXIT is inside the "42".
+    """
     maze = MazeGenerator(cfg.width, cfg.height, seed)
     if not maze.pattern_42:
         print("Aviso: el laberinto es demasiado pequeño para el '42'",
@@ -60,7 +89,11 @@ def new_maze(cfg: MazeConfig, seed: Optional[int]) -> MazeView:
 
 
 def main() -> int:
-    """Genera el laberinto, escribe el fichero y lo dibuja en la terminal."""
+    """Run the program: load the configuration and show the menu.
+
+    Returns:
+        The exit code: 0 on success, 1 on error.
+    """
     show_path = False
     color_index = 0
     if len(sys.argv) != 2:

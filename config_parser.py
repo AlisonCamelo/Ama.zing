@@ -1,4 +1,4 @@
-"""Lectura y validación del fichero de configuración del laberinto."""
+"""Read and validate the maze configuration file."""
 
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
@@ -11,12 +11,12 @@ MAX_SIZE = 200
 
 
 class ConfigError(Exception):
-    """Error de configuración (sintaxis, valores o fichero inválidos)."""
+    """Configuration error (invalid syntax, values or file)."""
 
 
 @dataclass
 class MazeConfig:
-    """Parámetros validados para generar un laberinto."""
+    """Validated parameters used to generate a maze."""
 
     width: int
     height: int
@@ -28,7 +28,18 @@ class MazeConfig:
 
 
 def parse_int(key: str, raw: str) -> int:
-    """Convierte un valor de texto en entero."""
+    """Convert a text value to an integer.
+
+    Args:
+        key: Name of the key, used in the error message.
+        raw: Text to convert.
+
+    Returns:
+        The integer value.
+
+    Raises:
+        ConfigError: If the text is not an integer.
+    """
     try:
         return int(raw)
     except ValueError:
@@ -36,7 +47,18 @@ def parse_int(key: str, raw: str) -> int:
 
 
 def parse_coords(key: str, raw: str) -> Tuple[int, int]:
-    """Convierte un valor con formato 'x,y' en una tupla de enteros."""
+    """Convert an 'x,y' value to a tuple of integers.
+
+    Args:
+        key: Name of the key, used in the error message.
+        raw: Text to convert.
+
+    Returns:
+        The (x, y) coordinates.
+
+    Raises:
+        ConfigError: If the format is not valid.
+    """
     parts = raw.split(",")
     if len(parts) != 2:
         raise ConfigError(
@@ -48,7 +70,18 @@ def parse_coords(key: str, raw: str) -> Tuple[int, int]:
 
 
 def parse_bool(key: str, raw: str) -> bool:
-    """Convierte 'True' o 'False' (sin distinguir mayúsculas) en bool."""
+    """Convert 'True' or 'False' (case-insensitive) to a bool.
+
+    Args:
+        key: Name of the key, used in the error message.
+        raw: Text to convert.
+
+    Returns:
+        The boolean value.
+
+    Raises:
+        ConfigError: If the text is neither True nor False.
+    """
     value = raw.lower()
     if value == "true":
         return True
@@ -58,9 +91,18 @@ def parse_bool(key: str, raw: str) -> bool:
 
 
 def _read_pairs(path: str) -> Dict[str, str]:
-    """Lee el fichero y devuelve los pares CLAVE=VALOR.
-    Ignora líneas vacías y comentarios (las que empiezan por '#').
-    Las claves se normalizan a mayúsculas.
+    """Read the file and return its KEY=VALUE pairs.
+
+    Empty lines and comments (lines starting with '#') are ignored.
+
+    Args:
+        path: Path of the configuration file.
+
+    Returns:
+        The pairs, with the keys in upper case.
+
+    Raises:
+        ConfigError: If the file cannot be read or a line is not valid.
     """
     pairs: Dict[str, str] = {}
 
@@ -109,7 +151,17 @@ def check_point(
     width: int,
     height: int,
 ) -> None:
-    """Comprueba que un punto está dentro de los límites del laberinto."""
+    """Check that a point is inside the maze.
+
+    Args:
+        key: Name of the key, used in the error message.
+        point: Coordinates (x, y) to check.
+        width: Width of the maze.
+        height: Height of the maze.
+
+    Raises:
+        ConfigError: If the point is outside the maze.
+    """
     x = point[0]
     y = point[1]
 
@@ -121,7 +173,17 @@ def check_point(
 
 
 def load_config(path: str) -> MazeConfig:
-    """Carga y valida el fichero de configuración."""
+    """Load and validate the configuration file.
+
+    Args:
+        path: Path of the configuration file.
+
+    Returns:
+        The validated configuration.
+
+    Raises:
+        ConfigError: If a key is missing or a value is not valid.
+    """
     pairs = _read_pairs(path)
 
     missing: List[str] = []

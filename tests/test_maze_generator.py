@@ -1,10 +1,10 @@
-"""Tests del generador de laberintos (mazegen)."""
+"""Tests of the maze generator (mazegen)."""
 
 from mazegen.maze_generator import MOVES, MazeGenerator
 
 
 def test_paredes_coherentes() -> None:
-    """Cada pared compartida está igual en las dos celdas vecinas."""
+    """Each shared wall is the same in both neighbouring cells."""
     maze = MazeGenerator(20, 15, seed=42)
     maze.generate_perfect()
     for y in range(maze.height):
@@ -18,7 +18,7 @@ def test_paredes_coherentes() -> None:
 
 
 def test_misma_semilla() -> None:
-    """Con la misma semilla sale el mismo laberinto."""
+    """The same seed gives the same maze."""
     maze_a = MazeGenerator(20, 15, seed=42)
     maze_a.generate_perfect()
     maze_b = MazeGenerator(20, 15, seed=42)
@@ -27,7 +27,7 @@ def test_misma_semilla() -> None:
 
 
 def test_42_cerrado() -> None:
-    """Las celdas del '42' tienen las 4 paredes cerradas."""
+    """The cells of the "42" have their 4 walls closed."""
     maze = MazeGenerator(20, 15, seed=42)
     maze.generate_perfect()
     assert len(maze.pattern_42) > 0
